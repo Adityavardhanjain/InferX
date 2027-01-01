@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use std::process;
 use std::time::Instant;
 
-use inferx_core::{BumpArena, CpuRefBackend};
+use inferx_core::{BumpArena, ComputeBackend, CpuRefBackend};
+use inferx_kernels::CpuSimdBackend;
 use inferx_model::{LlamaModel, Sampler, SamplerConfig};
 use inferx_runtime::InferenceEngine;
 use inferx_tokenizer::{ByteLevelBpeTokenizer, StreamingDecoder};
@@ -78,6 +79,7 @@ struct GenerateArgs {
     sampler_cfg: SamplerConfig,
     add_bos: bool,
     use_kv_cache: bool,
+    use_simd: bool,
 }
 
 fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
@@ -90,6 +92,7 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
     let mut sampler_cfg = SamplerConfig::default();
     let mut add_bos = true;
     let mut use_kv_cache = true;
+    let mut use_simd = true;
 
     let mut i = 1;
     while i < args.len() {
@@ -144,6 +147,14 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
             }
             "--no-bos" => add_bos = false,
             "--no-kv-cache" => use_kv_cache = false,
+            "--backend" => {
+                i += 1;
+                match args.get(i).map(String::as_str) {
+                    Some("simd") => use_simd = true,
+                    Some("ref") => use_simd = false,
+                    _ => return Err("--backend must be 'simd' or 'ref'".into()),
+                }
+            }
             other => return Err(format!("unknown flag '{other}'")),
         }
         i += 1;
@@ -157,6 +168,7 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
         sampler_cfg,
         add_bos,
         use_kv_cache,
+        use_simd,
     })
 }
 
@@ -179,7 +191,13 @@ fn cmd_generate(opts: GenerateArgs) -> Result<(), Box<dyn std::error::Error>> {
 
     let prompt_len = token_ids.len();
     let max_seq = prompt_len + opts.max_tokens;
-    let backend = CpuRefBackend::new();
+    let simd_backend = CpuSimdBackend::new();
+    let ref_backend = CpuRefBackend::new();
+    let backend: &dyn ComputeBackend = if opts.use_simd {
+        &simd_backend
+    } else {
+        &ref_backend
+    };
     let mut decoder = StreamingDecoder::new();
 
     print!("{}", opts.prompt);
@@ -189,7 +207,7 @@ fn cmd_generate(opts: GenerateArgs) -> Result<(), Box<dyn std::error::Error>> {
         let mut engine = InferenceEngine::new(&model, max_seq, prompt_len)?;
         let (_, metrics) = engine.generate(
             &model,
-            &backend,
+            backend,
             &token_ids,
             opts.max_tokens,
             opts.sampler_cfg,
@@ -209,8 +227,9 @@ fn cmd_generate(opts: GenerateArgs) -> Result<(), Box<dyn std::error::Error>> {
         }
         println!();
         eprintln!(
-            "\n[inferx] mode=kv-cached | load={load_ms:.1}ms | prompt_toks={} | gen_toks={} | \
+            "\n[inferx] backend={} | mode=kv-cached | load={load_ms:.1}ms | prompt_toks={} | gen_toks={} | \
              TTFT={:.1}ms | TPOT={:.2}ms | decode={:.1} tok/s | kv={:.1} KiB | peak_arena={:.1} KiB",
+            backend.name(),
             metrics.prompt_tokens,
             metrics.generated_tokens,
             metrics.ttft_ms,
@@ -230,7 +249,7 @@ fn cmd_generate(opts: GenerateArgs) -> Result<(), Box<dyn std::error::Error>> {
     let mut generated = 0usize;
 
     for step in 0..opts.max_tokens {
-        let logits_buf = model.forward_last_logits(&backend, &token_ids, &mut arena)?;
+        let logits_buf = model.forward_last_logits(backend, &token_ids, &mut arena)?;
         let next_id = sampler.sample(&logits_buf.to_f32_vec());
 
         if step == 0 {

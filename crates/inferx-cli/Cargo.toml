@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 inferx-core.workspace = true
+inferx-kernels.workspace = true
 inferx-model.workspace = true
 inferx-runtime.workspace = true
 inferx-tokenizer.workspace = true

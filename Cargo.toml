@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/inferx-core",
+    "crates/inferx-kernels",
     "crates/inferx-tokenizer",
     "crates/inferx-model",
     "crates/inferx-runtime",
@@ -18,6 +19,7 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 inferx-core = { path = "crates/inferx-core" }
+inferx-kernels = { path = "crates/inferx-kernels" }
 inferx-tokenizer = { path = "crates/inferx-tokenizer" }
 inferx-model = { path = "crates/inferx-model" }
 inferx-runtime = { path = "crates/inferx-runtime" }

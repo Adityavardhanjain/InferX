@@ -16,6 +16,7 @@ name = "inferx-cli"
 version = "0.1.0"
 dependencies = [
  "inferx-core",
+ "inferx-kernels",
  "inferx-model",
  "inferx-runtime",
  "inferx-tokenizer",
@@ -24,6 +25,16 @@ dependencies = [
 [[package]]
 name = "inferx-core"
 version = "0.1.0"
+
+[[package]]
+name = "inferx-kernels"
+version = "0.1.0"
+dependencies = [
+ "inferx-core",
+ "inferx-model",
+ "inferx-runtime",
+ "inferx-tokenizer",
+]
 
 [[package]]
 name = "inferx-model"

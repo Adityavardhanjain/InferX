@@ -29,6 +29,9 @@ bench:
 bench-kv:
 	$(CARGO) run --release --bin inferx-bench -- fixtures/m02_mini_llama/tied_f32 benchmarks/results/m03_kv_cache_scaling.json
 
+bench-simd:
+	$(CARGO) test --release --package inferx-kernels --test simd_roofline_bench -- --ignored --nocapture
+
 clean:
 	$(CARGO) clean
 	rm -rf fixtures/m01_golden

@@ -1,0 +1,19 @@
+[package]
+name = "inferx-kernels"
+description = "Stateless C++20 SIMD (AVX2/FMA/F16C/AVX-VNNI) and quantized compute backend for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+inferx-core.workspace = true
+
+[dev-dependencies]
+inferx-model.workspace = true
+inferx-runtime.workspace = true
+inferx-tokenizer.workspace = true

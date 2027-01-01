@@ -1,0 +1,22 @@
+{
+  "milestone": "M04-cpu-performance-engineering",
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+  "cpuid": { "avx2": true, "fma": true, "f16c": true, "avx_vnni": true, "hardware_threads": 12 },
+  "benchmarks": [
+    { "name": "gemm_prefill_64x2048x2048", "dtype": "F32", "threads": 12, "median_ms": 1.5027, "gflops": 357.279, "effective_gb_per_sec": 11.863, "speedup_vs_m01": 583.24 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "F32", "threads": 12, "median_ms": 1.4298, "gflops": 23.468, "effective_gb_per_sec": 46.965, "speedup_vs_m01": 38.01 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "F16", "threads": 12, "median_ms": 0.7619, "gflops": 44.039, "effective_gb_per_sec": 44.066, "speedup_vs_m01": 73.12 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "Q8_0", "threads": 12, "median_ms": 0.3617, "gflops": 92.778, "effective_gb_per_sec": 52.285, "speedup_vs_m01": 154.04 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "Q4_0", "threads": 12, "median_ms": 0.1176, "gflops": 285.441, "effective_gb_per_sec": 89.499, "speedup_vs_m01": 473.91 },
+    { "name": "rmsnorm_512x2048", "dtype": "F32", "threads": 1, "median_ms": 0.4077, "gflops": 10.287, "effective_gb_per_sec": 20.593, "speedup_vs_m01": 16.23 },
+    { "name": "gqa_causal_attn_decode_skv512_hq32_hkv8_d64", "dtype": "F32", "threads": 12, "median_ms": 0.0862, "gflops": 48.678, "effective_gb_per_sec": 24.529, "speedup_vs_m01": 54.66 }
+  ],
+  "thread_scaling_q4_gemv": [
+    { "threads": 1, "median_ms": 0.7826, "effective_gb_per_sec": 13.443 },
+    { "threads": 2, "median_ms": 0.3076, "effective_gb_per_sec": 34.204 },
+    { "threads": 4, "median_ms": 0.2609, "effective_gb_per_sec": 40.323 },
+    { "threads": 8, "median_ms": 0.1482, "effective_gb_per_sec": 71.002 },
+    { "threads": 10, "median_ms": 0.1262, "effective_gb_per_sec": 83.337 },
+    { "threads": 12, "median_ms": 0.1321, "effective_gb_per_sec": 79.614 }
+  ]
+}
