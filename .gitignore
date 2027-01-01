@@ -1,0 +1,48 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# C++ / CMake / CUDA
+/build/
+/cmake-build-*/
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.ptx
+*.cubin
+compile_commands.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Model Weights & Golden Binary Fixtures (never commit large weights)
+/models/
+/fixtures/*.bin
+/fixtures/*.safetensors
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+
+# Profiling & Scratch Artifacts (keep benchmarks/results/*.json tracked!)
+perf.data*
+*.nsys-rep
+*.ncu-rep
+flamegraph.svg
+
+# OS / Editor
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/settings.json

@@ -1,0 +1,49 @@
+# InferX
+
+**Research-oriented, high-performance LLM inference engine built from scratch.**
+
+> **Operating Principle:** *Build, understand, measure, optimize, repeat.*
+
+InferX is a ground-up systems engineering project exploring the mathematical, memory, compiler/SIMD, GPU, and scheduling internals of modern Large Language Model inference—without wrapping external inference engines.
+
+---
+
+## Core Design Philosophy
+
+1. **Zero Black Boxes:** Every critical subsystem—64-byte aligned tensor arenas, zero-copy `mmap` Safetensors loading, Byte-Level BPE tokenization, cache-blocked SIMD & CUDA kernels, Paged KV-Cache management, continuous batching, and speculative decoding—is built, derived, and benchmarked from first principles.
+2. **Hardware-Aware Engineering:** Designed for rigorous local development and roofline benchmarking on consumer CPU hardware (`AVX2` + `FMA` + `F16C` + `AVX-VNNI`, hybrid P/E-core topologies), with modular backend dispatch extending to CUDA GPUs.
+3. **Strict Language Boundaries:**
+   - **Rust (`crates/*`):** Memory ownership, arenas, zero-copy weight loading, BPE runtime, KV-cache block allocators, iteration-level scheduler, and benchmarking harness.
+   - **C++20 (`kernels/cpu/*`):** Stateless, zero-allocation SIMD micro-kernels (`AVX2`, `FMA`, `F16C`, `AVX-VNNI`) invoked across a narrow `extern "C"` ABI.
+   - **CUDA (`kernels/cuda/*`):** Stateless GPU execution kernels behind the `ComputeBackend` trait.
+   - **Python (`python/*`):** Strictly out-of-band PyTorch golden fixture generation, numerical parity verification, and roofline visualization.
+4. **Scientific Rigor:** Every optimization starts from an auditable pure-Rust mathematical reference (`CpuRefBackend`), enforces automated numerical parity gates against PyTorch, and preserves raw benchmark telemetry alongside hardware manifests.
+
+---
+
+## Roadmap
+
+| Phase | Focus | Status |
+| :--- | :--- | :---: |
+| **Phase 0** | Feasibility Assessment, Architecture Blueprint & ADR-0001 | Done |
+| **Phase 1** | Mathematical & Tensor Foundations (`DType`, 64B Arena, `TensorView`, `CpuRefBackend`, PyTorch Parity) | Next |
+| **Phase 2** | Minimal Inference Runtime (`mmap` Safetensors, Byte-BPE, `SmolLM2` / `Llama-3.2` Forward & Decode CLI) | Planned |
+| **Phase 3** | Memory Architecture & Benchmarking (`inferx-bench`, Contiguous KV-Cache, Zero-Alloc Arena Reuse) | Planned |
+| **Phase 4** | CPU Performance Engineering (C++20 `AVX2`/`F16C`/`AVX-VNNI` GEMM/GEMV, Tiled Online-Softmax Attention, `Q8_0`/`Q4_0`) | Planned |
+| **Phase 5** | GPU Acceleration (`CudaBackend`, Pinned Staging, Custom Quantized GEMV & FlashDecoding Kernels) | Planned |
+| **Phase 6** | Production-Oriented Inference (Continuous Batching, Chunked Prefill, Async SSE Streaming) | Planned |
+| **Phase 7** | Advanced Research (Paged KV-Cache Block Allocator, Speculative Decoding, Comparative Performance Report) | Planned |
+
+---
+
+## Documentation
+
+- [System Architecture & Feasibility Blueprint](docs/architecture/00-blueprint.md)
+- [ADR-0001: Hybrid Rust Control Plane + Stateless C++20/CUDA Kernels](docs/adr/0001-hybrid-rust-cpp-cuda-architecture.md)
+- [Milestone 1: Mathematical & Tensor Foundations](docs/milestones/01-mathematical-and-tensor-foundations.md)
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
