@@ -58,9 +58,22 @@ pub fn rope_inplace_ref(
     }
 
     let half_dim = head_dim / 2;
-    let inv_freq: Vec<f32> = (0..half_dim)
-        .map(|i| 1.0_f32 / theta_base.powf((2 * i) as f32 / (head_dim as f32)))
-        .collect();
+    // Stack fast-path avoids any heap allocation during decode for all standard head_dims <= 256.
+    const STACK_HALF_DIM: usize = 128;
+    let mut stack_freq = [0.0_f32; STACK_HALF_DIM];
+    let mut heap_freq = if half_dim > STACK_HALF_DIM {
+        vec![0.0_f32; half_dim]
+    } else {
+        Vec::new()
+    };
+    let inv_freq: &mut [f32] = if half_dim <= STACK_HALF_DIM {
+        &mut stack_freq[..half_dim]
+    } else {
+        &mut heap_freq[..half_dim]
+    };
+    for (i, slot) in inv_freq.iter_mut().enumerate() {
+        *slot = 1.0_f32 / theta_base.powf((2 * i) as f32 / (head_dim as f32));
+    }
 
     let seq_stride = num_heads * head_dim;
     let batch_stride = seq_len * seq_stride;

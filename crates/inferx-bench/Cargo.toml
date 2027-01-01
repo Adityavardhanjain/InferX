@@ -1,0 +1,20 @@
+[package]
+name = "inferx-bench"
+description = "Reproducible LLM inference benchmarking and memory profiling suite for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "inferx-bench"
+path = "src/main.rs"
+
+[dependencies]
+inferx-core.workspace = true
+inferx-model.workspace = true
+inferx-runtime.workspace = true

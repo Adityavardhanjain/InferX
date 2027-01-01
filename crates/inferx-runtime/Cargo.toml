@@ -1,0 +1,20 @@
+[package]
+name = "inferx-runtime"
+description = "KV-cache memory management, eviction policies, zero-alloc decode workspace, and inference engine loop for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+inferx-core.workspace = true
+inferx-model.workspace = true
+
+[dev-dependencies]
+inferx-tokenizer.workspace = true
+serde.workspace = true
+serde_json.workspace = true

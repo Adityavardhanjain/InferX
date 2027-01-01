@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use inferx_core::{BumpArena, CpuRefBackend};
 use inferx_model::{LlamaModel, Sampler, SamplerConfig};
+use inferx_runtime::InferenceEngine;
 use inferx_tokenizer::{ByteLevelBpeTokenizer, StreamingDecoder};
 
 fn print_usage() {
@@ -76,6 +77,7 @@ struct GenerateArgs {
     max_tokens: usize,
     sampler_cfg: SamplerConfig,
     add_bos: bool,
+    use_kv_cache: bool,
 }
 
 fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
@@ -87,6 +89,7 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
     let mut max_tokens = 32usize;
     let mut sampler_cfg = SamplerConfig::default();
     let mut add_bos = true;
+    let mut use_kv_cache = true;
 
     let mut i = 1;
     while i < args.len() {
@@ -140,6 +143,7 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
                     .map_err(|_| "invalid u64 for --seed".to_string())?;
             }
             "--no-bos" => add_bos = false,
+            "--no-kv-cache" => use_kv_cache = false,
             other => return Err(format!("unknown flag '{other}'")),
         }
         i += 1;
@@ -152,6 +156,7 @@ fn parse_generate_args(args: &[String]) -> Result<GenerateArgs, String> {
         max_tokens,
         sampler_cfg,
         add_bos,
+        use_kv_cache,
     })
 }
 
@@ -174,13 +179,51 @@ fn cmd_generate(opts: GenerateArgs) -> Result<(), Box<dyn std::error::Error>> {
 
     let prompt_len = token_ids.len();
     let max_seq = prompt_len + opts.max_tokens;
-    let mut arena = BumpArena::with_capacity(model.recommended_arena_bytes(max_seq))?;
     let backend = CpuRefBackend::new();
-    let mut sampler = Sampler::new(opts.sampler_cfg);
     let mut decoder = StreamingDecoder::new();
 
     print!("{}", opts.prompt);
     io::stdout().flush()?;
+
+    if opts.use_kv_cache {
+        let mut engine = InferenceEngine::new(&model, max_seq, prompt_len)?;
+        let (_, metrics) = engine.generate(
+            &model,
+            &backend,
+            &token_ids,
+            opts.max_tokens,
+            opts.sampler_cfg,
+            |next_id| {
+                if !model.config().is_eos(next_id) {
+                    let piece = decoder.push_token(&tokenizer, next_id, true);
+                    if !piece.is_empty() {
+                        print!("{piece}");
+                        let _ = io::stdout().flush();
+                    }
+                }
+            },
+        )?;
+        let tail = decoder.flush_lossy();
+        if !tail.is_empty() {
+            print!("{tail}");
+        }
+        println!();
+        eprintln!(
+            "\n[inferx] mode=kv-cached | load={load_ms:.1}ms | prompt_toks={} | gen_toks={} | \
+             TTFT={:.1}ms | TPOT={:.2}ms | decode={:.1} tok/s | kv={:.1} KiB | peak_arena={:.1} KiB",
+            metrics.prompt_tokens,
+            metrics.generated_tokens,
+            metrics.ttft_ms,
+            metrics.tpot_ms,
+            metrics.decode_tok_per_s,
+            metrics.kv_cache_bytes as f64 / 1024.0,
+            metrics.peak_arena_bytes as f64 / 1024.0,
+        );
+        return Ok(());
+    }
+
+    let mut arena = BumpArena::with_capacity(model.recommended_arena_bytes(max_seq))?;
+    let mut sampler = Sampler::new(opts.sampler_cfg);
 
     let t_gen = Instant::now();
     let mut ttft_ms = 0.0_f64;

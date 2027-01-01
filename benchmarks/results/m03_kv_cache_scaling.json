@@ -1,0 +1,13 @@
+{
+  "milestone": "M03-memory-architecture-and-benchmarking",
+  "backend": "cpu-ref",
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+  "load_ms": 0.1442,
+  "kv_bytes_per_token": 512,
+  "scaling": [
+    { "prompt_len": 16, "gen_len": 16, "uncached_total_ms": 119.7243, "uncached_tpot_ms": 7.4828, "cached_total_ms": 10.9290, "cached_ttft_ms": 5.1060, "cached_tpot_ms": 0.3882, "cached_decode_tok_per_s": 2576.21, "speedup": 10.955, "kv_cache_bytes": 90112, "peak_arena_bytes": 65536, "peak_rss_kib": 4136 },
+    { "prompt_len": 16, "gen_len": 32, "uncached_total_ms": 323.1959, "uncached_tpot_ms": 10.0999, "cached_total_ms": 17.5762, "cached_ttft_ms": 5.1927, "cached_tpot_ms": 0.3994, "cached_decode_tok_per_s": 2503.52, "speedup": 18.388, "kv_cache_bytes": 90112, "peak_arena_bytes": 65536, "peak_rss_kib": 4208 },
+    { "prompt_len": 16, "gen_len": 64, "uncached_total_ms": 1038.0660, "uncached_tpot_ms": 16.2198, "cached_total_ms": 30.3390, "cached_ttft_ms": 4.8752, "cached_tpot_ms": 0.4042, "cached_decode_tok_per_s": 2474.15, "speedup": 34.216, "kv_cache_bytes": 90112, "peak_arena_bytes": 65536, "peak_rss_kib": 4356 },
+    { "prompt_len": 16, "gen_len": 128, "uncached_total_ms": 3582.6755, "uncached_tpot_ms": 27.9897, "cached_total_ms": 60.9237, "cached_ttft_ms": 5.2610, "cached_tpot_ms": 0.4383, "cached_decode_tok_per_s": 2281.63, "speedup": 58.806, "kv_cache_bytes": 90112, "peak_arena_bytes": 65536, "peak_rss_kib": 4652 }
+  ]
+}

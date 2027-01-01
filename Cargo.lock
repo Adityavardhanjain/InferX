@@ -3,11 +3,21 @@
 version = 4
 
 [[package]]
+name = "inferx-bench"
+version = "0.1.0"
+dependencies = [
+ "inferx-core",
+ "inferx-model",
+ "inferx-runtime",
+]
+
+[[package]]
 name = "inferx-cli"
 version = "0.1.0"
 dependencies = [
  "inferx-core",
  "inferx-model",
+ "inferx-runtime",
  "inferx-tokenizer",
 ]
 
@@ -22,6 +32,17 @@ dependencies = [
  "inferx-core",
  "inferx-tokenizer",
  "memmap2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "inferx-runtime"
+version = "0.1.0"
+dependencies = [
+ "inferx-core",
+ "inferx-model",
+ "inferx-tokenizer",
  "serde",
  "serde_json",
 ]

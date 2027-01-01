@@ -26,6 +26,9 @@ parity: golden
 bench:
 	$(CARGO) test --release --package inferx-core --test ref_baseline_bench -- --ignored --nocapture
 
+bench-kv:
+	$(CARGO) run --release --bin inferx-bench -- fixtures/m02_mini_llama/tied_f32 benchmarks/results/m03_kv_cache_scaling.json
+
 clean:
 	$(CARGO) clean
 	rm -rf fixtures/m01_golden

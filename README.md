@@ -28,8 +28,8 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 | **Phase 0** | Feasibility Assessment, Architecture Blueprint & ADR-0001 | Done |
 | **Phase 1** | Mathematical & Tensor Foundations (`DType`, 64B Arena, `TensorView`, `CpuRefBackend`, PyTorch Parity) | Done |
 | **Phase 2** | Minimal Inference Runtime (`mmap` Safetensors, Byte-BPE, `SmolLM2` / `Llama-3.2` Forward & Decode CLI) | Done |
-| **Phase 3** | Memory Architecture & Benchmarking (`inferx-bench`, Contiguous KV-Cache, Zero-Alloc Arena Reuse) | Next |
-| **Phase 4** | CPU Performance Engineering (C++20 `AVX2`/`F16C`/`AVX-VNNI` GEMM/GEMV, Tiled Online-Softmax Attention, `Q8_0`/`Q4_0`) | Planned |
+| **Phase 3** | Memory Architecture & Benchmarking (`inferx-bench`, Contiguous KV-Cache, Zero-Alloc Arena Reuse) | Done |
+| **Phase 4** | CPU Performance Engineering (C++20 `AVX2`/`F16C`/`AVX-VNNI` GEMM/GEMV, Tiled Online-Softmax Attention, `Q8_0`/`Q4_0`) | Next |
 | **Phase 5** | GPU Acceleration (`CudaBackend`, Pinned Staging, Custom Quantized GEMV & FlashDecoding Kernels) | Planned |
 | **Phase 6** | Production-Oriented Inference (Continuous Batching, Chunked Prefill, Async SSE Streaming) | Planned |
 | **Phase 7** | Advanced Research (Paged KV-Cache Block Allocator, Speculative Decoding, Comparative Performance Report) | Planned |
@@ -42,7 +42,9 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 - [ADR-0001: Hybrid Rust Control Plane + Stateless C++20/CUDA Kernels](docs/adr/0001-hybrid-rust-cpp-cuda-architecture.md)
 - [Milestone 1: Mathematical & Tensor Foundations](docs/milestones/01-mathematical-and-tensor-foundations.md)
 - [Milestone 2: Minimal Inference Runtime](docs/milestones/02-minimal-inference-runtime.md)
+- [Milestone 3: Memory Architecture & Benchmarking](docs/milestones/03-memory-architecture-and-benchmarking.md)
 - [Performance Report M01: `CpuRefBackend` Roofline Baseline](docs/performance-reports/m01-ref-roofline-baseline.md)
+- [Performance Report M03: KV-Cache Memory Architecture & Scaling](docs/performance-reports/m03-kv-cache-memory-and-scaling.md)
 
 ---
 
