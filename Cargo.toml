@@ -6,6 +6,7 @@ members = [
     "crates/inferx-tokenizer",
     "crates/inferx-model",
     "crates/inferx-runtime",
+    "crates/inferx-server",
     "crates/inferx-bench",
     "crates/inferx-cli",
 ]

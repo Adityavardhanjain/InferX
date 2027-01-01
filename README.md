@@ -30,9 +30,9 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 | **Phase 2** | Minimal Inference Runtime (`mmap` Safetensors, Byte-BPE, `SmolLM2` / `Llama-3.2` Forward & Decode CLI) | Done |
 | **Phase 3** | Memory Architecture & Benchmarking (`inferx-bench`, Contiguous KV-Cache, Zero-Alloc Arena Reuse) | Done |
 | **Phase 4** | CPU Performance Engineering (C++20 `AVX2`/`F16C`/`AVX-VNNI` GEMM/GEMV, Tiled Online-Softmax Attention, `Q8_0`/`Q4_0`) | Done |
-| **Phase 5** | GPU Acceleration (`CudaBackend`, Pinned Staging, Custom Quantized GEMV & FlashDecoding Kernels) | Next |
-| **Phase 6** | Production-Oriented Inference (Continuous Batching, Chunked Prefill, Async SSE Streaming) | Planned |
-| **Phase 7** | Advanced Research (Paged KV-Cache Block Allocator, Speculative Decoding, Comparative Performance Report) | Planned |
+| **Phase 5** | GPU Acceleration (`CudaBackend`, Pinned Staging, Custom Quantized GEMV & FlashDecoding Kernels) | Done |
+| **Phase 6** | Production-Oriented Inference (Continuous Batching, Chunked Prefill, Concurrent HTTP/SSE Streaming) | Done |
+| **Phase 7** | Advanced Research (Paged KV-Cache Block Allocator + CoW Prefix Sharing, Lossless Speculative Decoding) | Done |
 
 ---
 
@@ -44,6 +44,9 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 - [Milestone 2: Minimal Inference Runtime](docs/milestones/02-minimal-inference-runtime.md)
 - [Milestone 3: Memory Architecture & Benchmarking](docs/milestones/03-memory-architecture-and-benchmarking.md)
 - [Milestone 4: CPU Performance Engineering](docs/milestones/04-cpu-performance-engineering.md)
+- [Milestone 5: GPU Acceleration (CUDA)](docs/milestones/05-gpu-acceleration-cuda.md)
+- [Milestone 6: Production-Oriented Inference (Continuous Batching & SSE)](docs/milestones/06-production-continuous-batching.md)
+- [Milestone 7: Paged KV-Cache & Speculative Decoding](docs/milestones/07-paged-kv-cache-and-speculative-decoding.md)
 - [Performance Report M01: `CpuRefBackend` Roofline Baseline](docs/performance-reports/m01-ref-roofline-baseline.md)
 - [Performance Report M03: KV-Cache Memory Architecture & Scaling](docs/performance-reports/m03-kv-cache-memory-and-scaling.md)
 - [Performance Report M04: C++20 SIMD, `AVX-VNNI` Quantization & Hybrid P/E-Core Roofline](docs/performance-reports/m04-cpu-simd-quantization-roofline.md)

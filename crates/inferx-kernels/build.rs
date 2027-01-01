@@ -85,4 +85,54 @@ fn main() {
         println!("cargo:rustc-link-lib=pthread");
         println!("cargo:rustc-link-lib=m");
     }
+
+    // Optional CUDA compilation gated behind `--features cuda`
+    if env::var("CARGO_FEATURE_CUDA").is_ok() {
+        let cuda_dir = kernels_dir.join("cuda");
+        let arch = env::var("CUDA_ARCH").unwrap_or_else(|_| "sm_75".to_string());
+        println!(
+            "cargo:rerun-if-changed={}",
+            include_dir.join("inferx_cuda.h").display()
+        );
+
+        let cu_sources = [
+            ("device_arena", cuda_dir.join("device_arena.cu")),
+            ("ops_cuda", cuda_dir.join("ops_cuda.cu")),
+        ];
+        let mut cu_objs = Vec::with_capacity(cu_sources.len());
+        for (stem, src) in &cu_sources {
+            println!("cargo:rerun-if-changed={}", src.display());
+            let obj = out_dir.join(format!("{stem}.cu.o"));
+            let st = Command::new("nvcc")
+                .arg("-O3")
+                .arg("--use_fast_math")
+                .arg(format!("-arch={arch}"))
+                .arg("-Xcompiler")
+                .arg("-fPIC")
+                .arg(format!("-I{}", include_dir.display()))
+                .arg("-c")
+                .arg(src)
+                .arg("-o")
+                .arg(&obj)
+                .status()
+                .expect("failed to invoke `nvcc` for --features cuda");
+            assert!(
+                st.success(),
+                "nvcc compilation failed for {}",
+                src.display()
+            );
+            cu_objs.push(obj);
+        }
+
+        let cuda_lib = out_dir.join("libinferx_cuda_kernels.a");
+        let mut ar_cu = Command::new("ar");
+        ar_cu.arg("rcs").arg(&cuda_lib);
+        for obj in &cu_objs {
+            ar_cu.arg(obj);
+        }
+        assert!(ar_cu.status().unwrap().success());
+        println!("cargo:rustc-link-lib=static=inferx_cuda_kernels");
+        println!("cargo:rustc-link-search=native=/usr/local/cuda/lib64");
+        println!("cargo:rustc-link-lib=cudart");
+    }
 }

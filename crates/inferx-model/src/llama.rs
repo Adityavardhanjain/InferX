@@ -222,6 +222,113 @@ impl LlamaModel {
         Ok(())
     }
 
+    /// Execute a KV-cached forward pass returning `f32` logits for **every** input token
+    /// (`[token_ids.len(), vocab_size]`), enabling single-pass parallel verification in
+    /// Speculative Decoding (Milestone 7).
+    pub fn forward_cached_all_logits(
+        &self,
+        backend: &dyn ComputeBackend,
+        token_ids: &[u32],
+        kv_cache: &mut dyn KvCache,
+        workspace: &mut DecodeWorkspace,
+    ) -> Result<Vec<Vec<f32>>> {
+        if token_ids.is_empty() {
+            return Err(ModelError::InvalidCheckpoint(
+                "forward_cached_all_logits requires at least 1 input token".into(),
+            ));
+        }
+        let seq_len = token_ids.len();
+        if seq_len > workspace.max_step_tokens() {
+            return Err(ModelError::InvalidCheckpoint(format!(
+                "step token_ids length ({seq_len}) exceeds workspace max_step_tokens ({})",
+                workspace.max_step_tokens()
+            )));
+        }
+
+        let start_pos = kv_cache.seq_len();
+        let total_kv_len = start_pos + seq_len;
+        if total_kv_len > kv_cache.max_seq_len() {
+            return Err(ModelError::InvalidCheckpoint(format!(
+                "KV-cache overflow: {start_pos} + {seq_len} > {}",
+                kv_cache.max_seq_len()
+            )));
+        }
+
+        let d = self.config.hidden_size;
+        let h_q = self.config.num_attention_heads;
+        let h_kv = self.config.num_kv_heads();
+        let h_dim = self.config.head_dim();
+        let d_ff = self.config.intermediate_size;
+        let eps = self.config.rms_norm_eps;
+        let theta = self.config.rope_theta;
+
+        let s_hd = Shape::new(&[seq_len, d])?;
+        let s_q2d = Shape::new(&[seq_len, h_q * h_dim])?;
+        let s_kv2d = Shape::new(&[seq_len, h_kv * h_dim])?;
+        let s_q3d = Shape::new(&[seq_len, h_q, h_dim])?;
+        let s_kv3d = Shape::new(&[seq_len, h_kv, h_dim])?;
+        let s_ff = Shape::new(&[seq_len, d_ff])?;
+
+        let embed_w = self.weights.tensor_view("model.embed_tokens.weight")?;
+        {
+            let mut hidden = workspace.hidden_view_mut(seq_len)?;
+            backend.embedding_lookup(&embed_w, token_ids, &mut hidden)?;
+        }
+
+        for (layer_idx, keys) in self.layers.iter().enumerate() {
+            let ln1_w = self.weights.tensor_view(&keys.ln1)?;
+            let wq = self.weights.tensor_view(&keys.wq)?;
+            let wk = self.weights.tensor_view(&keys.wk)?;
+            let wv = self.weights.tensor_view(&keys.wv)?;
+            let wo = self.weights.tensor_view(&keys.wo)?;
+            let ln2_w = self.weights.tensor_view(&keys.ln2)?;
+            let w_gate = self.weights.tensor_view(&keys.w_gate)?;
+            let w_up = self.weights.tensor_view(&keys.w_up)?;
+            let w_down = self.weights.tensor_view(&keys.w_down)?;
+
+            self.run_cached_layer(
+                backend,
+                layer_idx,
+                seq_len,
+                start_pos,
+                total_kv_len,
+                (s_hd, s_q2d, s_kv2d, s_q3d, s_kv3d, s_ff),
+                (&ln1_w, &wq, &wk, &wv, &wo, &ln2_w, &w_gate, &w_up, &w_down),
+                eps,
+                theta,
+                kv_cache,
+                workspace,
+            )?;
+            workspace.arena.reset();
+        }
+        kv_cache.advance(seq_len)?;
+
+        // Project ALL `seq_len` positions through final RMSNorm + LM head
+        let final_norm_w = self.weights.tensor_view("model.norm.weight")?;
+        let lm_head_w = self.weights.tensor_view(self.lm_head_key)?;
+        let mut all_logits =
+            TensorBuf::zeros(Shape::new(&[seq_len, self.config.vocab_size])?, self.dtype)?;
+        {
+            let (arena, hidden) = workspace.split_arena_and_hidden(seq_len)?;
+            let mut h_norm = TensorViewMut::from_arena(arena, s_hd, self.dtype)?;
+            backend.rmsnorm(&hidden.as_view(), &final_norm_w, eps, &mut h_norm)?;
+            backend.matmul(
+                &h_norm.as_view(),
+                &lm_head_w,
+                true,
+                &mut all_logits.view_mut(),
+            )?;
+        }
+        workspace.arena.reset();
+
+        let flat = all_logits.to_f32_vec();
+        let v = self.config.vocab_size;
+        let rows = (0..seq_len)
+            .map(|s| flat[s * v..(s + 1) * v].to_vec())
+            .collect();
+        Ok(rows)
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn run_cached_layer(
         &self,

@@ -1,0 +1,5 @@
+{
+  "milestone": "M07-paged-kv-and-speculative-decoding",
+  "matched_draft_k4": { "tokens": 24, "target_passes": 6, "acceptance_rate": 1.0000, "tokens_per_target_pass": 4.000 },
+  "divergent_draft_k4": { "tokens": 24, "target_passes": 24, "acceptance_rate": 0.0000, "tokens_per_target_pass": 1.000 }
+}

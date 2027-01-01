@@ -1,0 +1,24 @@
+[package]
+name = "inferx-server"
+description = "Zero-bloat HTTP/1.1 + Server-Sent Events (SSE) continuous-batching streaming server for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "inferx-server"
+path = "src/main.rs"
+
+[dependencies]
+inferx-core.workspace = true
+inferx-kernels.workspace = true
+inferx-model.workspace = true
+inferx-runtime.workspace = true
+inferx-tokenizer.workspace = true
+serde.workspace = true
+serde_json.workspace = true

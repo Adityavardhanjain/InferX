@@ -59,6 +59,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "inferx-server"
+version = "0.1.0"
+dependencies = [
+ "inferx-core",
+ "inferx-kernels",
+ "inferx-model",
+ "inferx-runtime",
+ "inferx-tokenizer",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "inferx-tokenizer"
 version = "0.1.0"
 dependencies = [
