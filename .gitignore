@@ -27,6 +27,7 @@ __pycache__/
 # Model Weights & Golden Binary Fixtures (never commit large weights)
 /models/
 /fixtures/m01_golden/
+/fixtures/m02_mini_llama/
 /fixtures/*.bin
 /fixtures/*.safetensors
 *.safetensors

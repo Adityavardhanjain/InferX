@@ -1,0 +1,20 @@
+[package]
+name = "inferx-model"
+description = "Zero-copy mmap Safetensors loader, canonical Llama/SmolLM2 Transformer graph, and deterministic sampler for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+inferx-core.workspace = true
+memmap2.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+inferx-tokenizer.workspace = true

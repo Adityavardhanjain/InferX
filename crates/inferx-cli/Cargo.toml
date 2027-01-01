@@ -1,0 +1,20 @@
+[package]
+name = "inferx-cli"
+description = "Command-line interface for inspecting models and running streaming LLM inference with InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "inferx"
+path = "src/main.rs"
+
+[dependencies]
+inferx-core.workspace = true
+inferx-model.workspace = true
+inferx-tokenizer.workspace = true

@@ -2,6 +2,9 @@
 resolver = "2"
 members = [
     "crates/inferx-core",
+    "crates/inferx-tokenizer",
+    "crates/inferx-model",
+    "crates/inferx-cli",
 ]
 
 [workspace.package]
@@ -10,6 +13,14 @@ edition = "2021"
 license = "MIT"
 repository = "https://github.com/Adityavardhanjain/InferX"
 rust-version = "1.85"
+
+[workspace.dependencies]
+inferx-core = { path = "crates/inferx-core" }
+inferx-tokenizer = { path = "crates/inferx-tokenizer" }
+inferx-model = { path = "crates/inferx-model" }
+memmap2 = "0.9"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

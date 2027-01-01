@@ -13,7 +13,8 @@ lint: fmt
 	$(CARGO) clippy --workspace --all-targets -- -D warnings
 
 golden:
-	$(PYTHON) python/inferx_val/export_golden.py --out-dir fixtures/m01_golden
+	PYTHONPATH=python $(PYTHON) python/inferx_val/export_golden.py --out-dir fixtures/m01_golden
+	PYTHONPATH=python $(PYTHON) python/inferx_val/export_mini_llama.py --out-dir fixtures/m02_mini_llama
 
 test:
 	$(CARGO) test --workspace
