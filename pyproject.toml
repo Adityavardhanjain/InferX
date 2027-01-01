@@ -1,0 +1,14 @@
+[project]
+name = "inferx-val"
+version = "0.1.0"
+description = "Out-of-band PyTorch golden fixture generation, parity checks, and roofline plotting for InferX"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "numpy>=1.26",
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["python"]
+testpaths = ["python/tests"]

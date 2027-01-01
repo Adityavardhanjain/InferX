@@ -1,0 +1,30 @@
+.PHONY: all fmt lint test golden parity bench clean
+
+PYTHON ?= .venv/bin/python
+PYTEST ?= .venv/bin/pytest
+CARGO  ?= cargo
+
+all: lint golden test
+
+fmt:
+	$(CARGO) fmt --all -- --check
+
+lint: fmt
+	$(CARGO) clippy --workspace --all-targets -- -D warnings
+
+golden:
+	$(PYTHON) python/inferx_val/export_golden.py --out-dir fixtures/m01_golden
+
+test:
+	$(CARGO) test --workspace
+	$(PYTEST) python/tests
+
+parity: golden
+	$(CARGO) test --package inferx-core --test pytorch_parity -- --nocapture
+
+bench:
+	$(CARGO) test --release --package inferx-core --test ref_baseline_bench -- --ignored --nocapture
+
+clean:
+	$(CARGO) clean
+	rm -rf fixtures/m01_golden

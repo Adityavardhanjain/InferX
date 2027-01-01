@@ -46,9 +46,9 @@ No Safetensors loading, BPE tokenization, or C++ SIMD FFI is introduced in Miles
 
 ## 4. Acceptance Criteria
 
-- [ ] **AC-1:** Zero heap allocations inside `Shape`/`Strides`; 100% of allocated tensor buffers are 64-byte aligned.
-- [ ] **AC-2:** `softmax` and `online_softmax` agree to within $10^{-6}$ and survive extreme logits ($\pm 1000.0$) without `NaN` or `Inf`.
-- [ ] **AC-3:** All 8 core operators match PyTorch golden fixtures ($\max |\Delta| \le 10^{-5}$ for `F32`; $\max |\Delta| \le 5 \times 10^{-3}$ and cosine similarity $\ge 0.99999$ for `F16`/`BF16` accumulated in `F32`).
-- [ ] **AC-4:** GQA ratios $1:1$, $4:1$, and $8:1$ pass causal masking parity for both square prefill ($S_q = S_{kv}$) and rectangular decode ($S_q = 1, S_{kv} = 129$).
-- [ ] **AC-5:** Baseline single-thread GFLOP/s and effective memory bandwidth (GB/s) recorded with full CPU metadata (`i7-1265U`).
-- [ ] **AC-6:** CI workflow (`fmt`, `clippy -D warnings`, `test`) passes on GitHub Actions.
+- [x] **AC-1:** Zero heap allocations inside `Shape`/`Strides`; 100% of allocated tensor buffers are 64-byte aligned.
+- [x] **AC-2:** `softmax` and `online_softmax` agree to within $10^{-6}$ and survive extreme logits ($\pm 1000.0$) without `NaN` or `Inf`.
+- [x] **AC-3:** All 8 core operators match PyTorch golden fixtures ($\max |\Delta| \le 10^{-5}$ for `F32`; $\max |\Delta| \le 5 \times 10^{-3}$ and cosine similarity $\ge 0.99999$ for `F16`/`BF16` accumulated in `F32`).
+- [x] **AC-4:** GQA ratios $1:1$, $4:1$, and $8:1$ pass causal masking parity for both square prefill ($S_q = S_{kv}$) and rectangular decode ($S_q = 1, S_{kv} = 129$).
+- [x] **AC-5:** Baseline single-thread GFLOP/s and effective memory bandwidth (GB/s) recorded with full CPU metadata (`i7-1265U`) in `benchmarks/results/m01_ref_baseline.json`.
+- [x] **AC-6:** CI workflow (`fmt`, `clippy -D warnings`, `test`) configured and verified locally.

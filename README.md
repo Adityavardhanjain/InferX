@@ -26,8 +26,8 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 | Phase | Focus | Status |
 | :--- | :--- | :---: |
 | **Phase 0** | Feasibility Assessment, Architecture Blueprint & ADR-0001 | Done |
-| **Phase 1** | Mathematical & Tensor Foundations (`DType`, 64B Arena, `TensorView`, `CpuRefBackend`, PyTorch Parity) | Next |
-| **Phase 2** | Minimal Inference Runtime (`mmap` Safetensors, Byte-BPE, `SmolLM2` / `Llama-3.2` Forward & Decode CLI) | Planned |
+| **Phase 1** | Mathematical & Tensor Foundations (`DType`, 64B Arena, `TensorView`, `CpuRefBackend`, PyTorch Parity) | Done |
+| **Phase 2** | Minimal Inference Runtime (`mmap` Safetensors, Byte-BPE, `SmolLM2` / `Llama-3.2` Forward & Decode CLI) | Next |
 | **Phase 3** | Memory Architecture & Benchmarking (`inferx-bench`, Contiguous KV-Cache, Zero-Alloc Arena Reuse) | Planned |
 | **Phase 4** | CPU Performance Engineering (C++20 `AVX2`/`F16C`/`AVX-VNNI` GEMM/GEMV, Tiled Online-Softmax Attention, `Q8_0`/`Q4_0`) | Planned |
 | **Phase 5** | GPU Acceleration (`CudaBackend`, Pinned Staging, Custom Quantized GEMV & FlashDecoding Kernels) | Planned |
@@ -41,6 +41,7 @@ InferX is a ground-up systems engineering project exploring the mathematical, me
 - [System Architecture & Feasibility Blueprint](docs/architecture/00-blueprint.md)
 - [ADR-0001: Hybrid Rust Control Plane + Stateless C++20/CUDA Kernels](docs/adr/0001-hybrid-rust-cpp-cuda-architecture.md)
 - [Milestone 1: Mathematical & Tensor Foundations](docs/milestones/01-mathematical-and-tensor-foundations.md)
+- [Performance Report M01: `CpuRefBackend` Roofline Baseline](docs/performance-reports/m01-ref-roofline-baseline.md)
 
 ---
 

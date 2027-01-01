@@ -1,0 +1,14 @@
+[package]
+name = "inferx-core"
+description = "Core aligned memory arenas, dtypes (F32/F16/BF16), zero-heap tensor views, and pure-Rust reference Transformer kernels for InferX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Intentionally empty for Milestone 1: zero black-box runtime dependencies.

@@ -1,0 +1,13 @@
+{
+  "milestone": "M01-mathematical-and-tensor-foundations",
+  "backend": "cpu-ref",
+  "threads": 1,
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-1265U",
+  "benchmarks": [
+    { "name": "gemm_prefill_64x2048x2048", "dtype": "F32", "iters": 5, "median_ms": 876.4125, "gflops": 0.6126, "effective_gb_per_sec": 0.0203 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "F32", "iters": 9, "median_ms": 54.3455, "gflops": 0.6174, "effective_gb_per_sec": 1.2356 },
+    { "name": "gemv_decode_1x2048x8192", "dtype": "F16", "iters": 9, "median_ms": 55.7095, "gflops": 0.6023, "effective_gb_per_sec": 0.6027 },
+    { "name": "rmsnorm_512x2048", "dtype": "F32", "iters": 25, "median_ms": 6.6165, "gflops": 0.6339, "effective_gb_per_sec": 1.2691 },
+    { "name": "gqa_causal_attn_decode_skv512_hq32_hkv8_d64", "dtype": "F32", "iters": 25, "median_ms": 4.7101, "gflops": 0.8905, "effective_gb_per_sec": 0.4487 }
+  ]
+}
